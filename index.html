@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Je bent gefopt! Scorebord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fira+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#26262e;--muted:#6b6b78;--line:#ececf2;--pink:#e83e9a;--violet:#7b3fe4;--navy:#1a1f5a;--gold:#f5b400;--silver:#a9b1bd;--bronze:#d07a3a;--bg:#fff;--soft:#faf7ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wa{font-family:"Archivo Black",Impact,sans-serif;-webkit-text-stroke:.09em var(--navy);paint-order:stroke fill;text-shadow:.09em .11em 0 rgba(0,0,0,.28);letter-spacing:.01em;line-height:1}
+.wa span{display:inline-block;white-space:pre}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ SCOREBORD ============ -->
+<style>
+#board{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(circle at 12% 8%,#fff2fa 0 18%,transparent 19%),radial-gradient(circle at 92% 30%,#eef6ff 0 14%,transparent 15%),radial-gradient(circle at 15% 85%,#f1fff3 0 12%,transparent 13%),#fff}
+.bhead{display:flex;align-items:center;justify-content:center;gap:4px;padding-top:6px}
+.btitle{font-size:clamp(24px,7.4vw,60px);text-align:center;padding-bottom:.35em}
+#emoji{font-size:clamp(34px,10vw,66px);transform:rotate(14deg);display:inline-block;user-select:none;-webkit-user-select:none;padding:0 4px;touch-action:manipulation}
+.bsub{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.ring{border-radius:50%;padding:4px;background:linear-gradient(135deg,var(--pink),var(--violet));flex:none}
+.ring img{display:block;border-radius:50%;width:100%;height:100%;object-fit:cover;background:#ddd}
+.ringe{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff;font-size:1.9em}
+.bsub .ring{width:clamp(50px,13vw,92px);height:clamp(50px,13vw,92px);font-size:clamp(16px,4.4vw,28px)}
+.fiek30{font-size:clamp(22px,6.6vw,40px)}
+.bmain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4vh,22px);margin-top:10px}
+.bfoot{display:flex;justify-content:center;gap:18px;color:var(--muted);font-weight:700;font-size:clamp(18px,5.2vw,28px);padding-top:4px}
+.bfoot b{color:var(--ink)}
+#status{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:13px;color:var(--muted)}
+</style>
+<section id="board">
+  <div class="bhead"><div class="wa btitle" id="title"></div><span id="emoji" role="img" aria-label="gekke smiley">🤪</span></div>
+  <div class="bsub"><div class="ring"><span class="ringe" aria-hidden="true">🥳</span></div><div class="wa fiek30" id="fiek30"></div></div>
+
+  <!-- startscherm: nog niemand gescoord -->
+  <style>
+  #start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+  #startN{font-size:clamp(120px,40vw,260px);line-height:.95}
+  #startL{font:800 clamp(26px,7.5vw,46px)/1.1 "Fira Sans",sans-serif;color:var(--violet)}
+  #startT{font-size:clamp(20px,5.4vw,30px);color:var(--muted);max-width:22em;margin-top:10px}
+  </style>
+  <div id="start">
+    <div class="wa" id="startN">0</div>
+    <div id="startL">deelnemers</div>
+    <div id="startT">Haal 2 kaartjes bij de spelleider en fop zoveel mogelijk mensen!</div>
+  </div>
+
+  <!-- spelstand -->
+  <style>
+  #game{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,22px);justify-content:center}
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px}
+  .pl{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .pname{font:800 clamp(22px,6.8vw,40px)/1.1 "Fira Sans",sans-serif;margin-bottom:6px;white-space:nowrap;width:100%}
+  .pname small{font-size:.8em;color:var(--pink);white-space:nowrap}
+  .pscore{font:700 clamp(13px,3.6vw,20px)/1 "Fira Sans",sans-serif;color:var(--muted);margin-bottom:6px}
+  .pblock{position:relative;overflow:hidden;width:100%;border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;border:3px solid var(--navy);box-shadow:5px 6px 0 rgba(0,0,0,.28)}
+  .pblock .wa{position:relative;z-index:1}
+  .medal{font-size:clamp(22px,6vw,34px);line-height:1}
+  .pblock .wa{font-size:clamp(30px,9vw,60px);color:#fff}
+  .p1 .pblock{height:clamp(64px,15vh,190px);background:linear-gradient(135deg,#ee1c24,#ff7a00,#ffc400,#21b04c,#1a73e6,#8c33bf)}
+  .p2 .pblock{height:clamp(48px,10.5vh,140px);background:linear-gradient(135deg,#ff3f99,#d935d9,#7b3fe4)}
+  .p3 .pblock{height:clamp(38px,7.5vh,110px);background:linear-gradient(135deg,#ffc400,#ff7a00,#ee1c24)}
+  .p1 .pname{font-size:clamp(26px,8.2vw,46px)}
+  .crown{font-size:clamp(26px,7vw,40px);line-height:1}
+  .box{border:3px solid var(--navy);border-radius:16px;padding:6px 14px;background:var(--soft);box-shadow:4px 5px 0 rgba(0,0,0,.18)}
+  .box h2{margin:0 0 4px;font:800 clamp(21px,6vw,30px)/1.2 "Fira Sans",sans-serif;color:var(--violet)}
+  .row{display:flex;align-items:center;gap:10px;padding:1px 0;font-weight:800;font-size:clamp(24px,7vw,38px)}
+  .row+.row{border-top:2px dashed var(--line)}
+  .row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .r{color:var(--muted);width:2.2em}
+  .row .s{color:var(--pink)}
+  .row .t{color:var(--muted);font-weight:600;font-size:.7em}
+  .lower{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  @media (max-height:800px){.p1 .pblock{height:9vh}.p2 .pblock{height:6.5vh}.p3 .pblock{height:5vh}.pblock{padding-top:2px}.pblock .wa{font-size:clamp(24px,7vw,44px)}.crown{font-size:26px}.bsub{margin-top:4px}#game{gap:8px}}
+  .empty{color:var(--muted);font-weight:600;font-size:clamp(18px,5vw,28px)}
+  </style>
+  <div id="game" hidden>
+    <div class="podium" id="podium"></div>
+    <div class="lower">
+      <div class="box"><h2>Op de hielen</h2><div id="chasers"></div></div>
+      <div class="box"><h2>Meest recente foppers</h2><div id="recent"></div></div>
+    </div>
+  </div>
+
+  <div class="bfoot" id="foot" hidden><span><b id="fPlayers">0</b> deelnemers</span><span><b id="fMissions">0</b> missies gehaald</span></div>
+  <div id="status"></div>
+</section>
+
+<!-- popup + confetti -->
+<style>
+#pop{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.86);z-index:20;text-align:center;padding:20px;pointer-events:none}
+#pop .wa{font-size:clamp(46px,15vw,120px);animation:boing .6s cubic-bezier(.2,1.6,.4,1)}
+#popName{overflow-wrap:anywhere}
+#popPts{margin-top:10px}
+@keyframes boing{from{transform:scale(.2) rotate(-10deg)}to{transform:scale(1) rotate(0)}}
+#confetti{position:fixed;inset:0;z-index:30;pointer-events:none;width:100%;height:100%}
+</style>
+<div id="pop" hidden><div class="wa" id="popName"></div><div class="wa" id="popPts"></div></div>
+<canvas id="confetti"></canvas>
+
+<!-- pincode -->
+<style>
+#pin{position:fixed;inset:0;z-index:40;background:rgba(20,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#pin .card{background:#fff;border:3px solid var(--navy);border-radius:18px;padding:20px;width:min(320px,100%);text-align:center;box-shadow:6px 7px 0 rgba(0,0,0,.25)}
+#pin h2{margin:0 0 10px;font:800 20px "Fira Sans",sans-serif}
+#pinIn{width:100%;font-size:28px;text-align:center;letter-spacing:.4em;padding:10px;border:2px solid var(--line);border-radius:12px}
+#pinErr{color:#c4261d;min-height:1.4em;font-size:14px;margin-top:6px}
+#pin .acts{display:flex;gap:10px;margin-top:8px}
+#pin .acts button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--navy);background:#fff;font-weight:700}
+#pin .acts .go{background:var(--violet);color:#fff;border-color:var(--violet)}
+</style>
+<div id="pin" hidden><form class="card" id="pinForm"><h2>Pincode spelleider</h2><input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Pincode"><div id="pinErr"></div><div class="acts"><button type="button" id="pinCancel">Annuleer</button><button class="go" type="submit">Open</button></div></form></div>
+
+<!-- ============ SPELLEIDER ============ -->
+<style>
+#admin{min-height:100vh;padding:max(12px,env(safe-area-inset-top)) 14px 120px;max-width:720px;margin:0 auto}
+.atop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.atop .wa{font-size:26px;flex:1}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--navy);background:#fff;font-weight:700;color:var(--ink)}
+.btn.pri{background:var(--violet);border-color:var(--violet);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.add{display:flex;gap:8px;margin-bottom:8px}
+.add input,#search,#bulkTa{flex:1;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-height:46px;width:100%}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #b9a4ff;outline-offset:1px}
+#bulk{margin-bottom:10px}
+#bulk summary{color:var(--violet);font-weight:700;cursor:pointer;padding:6px 0}
+#bulkTa{min-height:120px;font-family:inherit;margin:6px 0}
+.filters{display:flex;gap:6px;margin:10px 0}
+.filters button{flex:1;min-height:40px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--muted)}
+.filters button[aria-pressed=true]{border-color:var(--violet);color:var(--violet);background:#f4efff}
+.pl-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pl-row.off .nm{color:var(--muted)}
+.nm{flex:1;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;text-align:left;padding:0;color:var(--ink);min-height:44px}
+.here{min-height:40px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.here[aria-pressed=true]{background:#e8f8ec;border-color:#2f9e55;color:#1f7a3f}
+.sc{width:2.2em;text-align:center;font-size:22px;font-weight:800}
+.plus{min-width:56px;min-height:44px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-size:18px;font-weight:800}
+.plus.two{background:var(--violet)}
+.minus{min-width:40px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:800;color:var(--muted)}
+.minus:disabled{opacity:.35}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;width:min(92vw,420px);justify-content:space-between;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center}
+#toast button{background:none;border:0;color:#ffd84d;font-weight:800;min-height:32px}
+#edit{position:fixed;inset:0;z-index:45;background:rgba(20,20,40,.5);display:flex;align-items:flex-end;justify-content:center}
+#edit form{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+#edit h2{margin:0 0 10px;font:800 19px "Fira Sans",sans-serif}
+#editName{width:100%;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-height:46px}
+#edit .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#edit .acts .btn{flex:1}
+#edit .del{border-color:#c4261d;color:#c4261d}
+.ahint{color:var(--muted);font-size:14px;margin:4px 0 0}
+#aStatus{color:#c4261d;font-size:14px;min-height:1.2em}
+</style>
+<section id="admin" hidden>
+  <div class="atop"><div class="wa" id="aTitle"></div><span id="conn" title="Verbinding" style="width:14px;height:14px;border-radius:50%;background:#c4261d;flex:none"></span><button class="btn" id="toBoard" type="button">Naar scorebord</button></div>
+  <div class="stats">
+    <div class="stat"><b id="sHere">0</b><span>aanwezig</span></div>
+    <div class="stat"><b id="sAll">0</b><span>op de lijst</span></div>
+    <div class="stat"><b id="sMis">0</b><span>missies</span></div>
+  </div>
+  <form class="add" id="addForm"><input id="addName" placeholder="Naam nieuwe speler" autocomplete="off" aria-label="Naam nieuwe speler"><button class="btn pri" type="submit">Voeg toe</button></form>
+  <details id="bulk"><summary>Meerdere namen tegelijk</summary><textarea id="bulkTa" placeholder="Eén naam per regel" aria-label="Namen, één per regel"></textarea><button class="btn pri" id="bulkGo" type="button">Voeg alle namen toe</button></details>
+  <input id="search" type="search" placeholder="Zoek een speler" autocomplete="off" aria-label="Zoek een speler">
+  <div class="filters" role="group" aria-label="Filter">
+    <button type="button" data-f="all" aria-pressed="true">Iedereen</button>
+    <button type="button" data-f="here" aria-pressed="false">Aanwezig</button>
+    <button type="button" data-f="away" aria-pressed="false">Nog niet binnen</button>
+  </div>
+  <div id="aStatus"></div>
+  <div id="list"></div>
+  <p class="ahint">Tik op een naam om die te wijzigen of te verwijderen. Eerste keer twee missies gehaald: +2, daarna +1 per kaartje.</p>
+</section>
+<div id="toast" hidden><span id="toastT"></span><button type="button" id="toastUndo">Ongedaan</button></div>
+<div id="edit" hidden><form id="editForm"><h2>Speler wijzigen</h2><input id="editName" autocomplete="off" aria-label="Naam"><div class="acts"><button type="button" class="btn del" id="editDel">Verwijder</button><button type="button" class="btn" id="editCancel">Annuleer</button><button type="submit" class="btn pri">Opslaan</button></div></form></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script>
+(function(){
+var PIN = "1912";
+var TOPIC = "jebentgefopt/fiek30-016860d80c1a/stand";
+var BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+var $ = function(id){return document.getElementById(id)};
+var RAINBOW = ["#ee1c24","#ff7a00","#ffc400","#21b04c","#1a73e6","#8c33bf"];
+var PINKS = ["#ff3f99","#d935d9","#7b3fe4"];
+var store = { get:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set:function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
+
+/* ---------- WordArt ---------- */
+function mix(a,b,t){function p(x){return [1,3,5].map(function(i){return parseInt(x.slice(i,i+2),16)})}var A=p(a),B=p(b);return "rgb("+A.map(function(v,i){return Math.round(v+(B[i]-v)*t)}).join(",")+")"}
+function sweep(cols,t){var s=t*(cols.length-1),i=Math.min(cols.length-2,Math.floor(s));return mix(cols[i],cols[i+1],s-i)}
+function wordart(el,text,cols,arch){
+  el.textContent="";var chars=Array.from(text),n=chars.length;
+  chars.forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;var t=n>1?i/(n-1):0;s.style.color=sweep(cols,t);
+    if(arch){var x=2*t-1;s.style.transform="translateY("+(x*x*arch).toFixed(3)+"em) rotate("+(x*arch*45).toFixed(1)+"deg)"}
+    el.appendChild(s)});
+}
+wordart($("title"),"Je bent gefopt!",RAINBOW,.32);
+wordart($("fiek30"),"Fiek 30 jaar!!",PINKS,0);
+wordart($("aTitle"),"Spelleider",RAINBOW,0);
+
+/* ---------- state ----------
+   players: id -> {id,name,active,score,upAt,lastDelta}
+   stamp: time of the last change, so the newest state wins */
+var players = {}, stamp = 0, isAdmin = false, haveRemote = false, lastLeader = null, prevScore = null;
+function list(){return Object.keys(players).map(function(k){return players[k]})}
+function pack(){return JSON.stringify({v:1,t:stamp,p:list().map(function(p){return [p.id,p.name,p.active?1:0,p.score|0,p.upAt||0,p.lastDelta||0]})})}
+function unpack(txt){var o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.p))return null;var m={};o.p.forEach(function(a){if(typeof a[1]==="string")m[a[0]]={id:String(a[0]),name:a[1],active:!!a[2],score:a[3]|0,upAt:a[4]||0,lastDelta:a[5]||0}});return {t:o.t||0,p:m}}
+(function(){var raw=store.get("gf-state");if(raw){try{var u=unpack(raw);if(u){players=u.p;stamp=u.t}}catch(e){}}})();
+
+/* ---------- mode switching ---------- */
+function show(mode){
+  isAdmin = mode==="admin";
+  $("board").hidden = mode!=="board"; $("admin").hidden = mode!=="admin";
+  document.body.style.overflow = mode==="board"?"hidden":"";
+  render();
+}
+var taps=[];
+$("emoji").addEventListener("click",function(){var now=Date.now();taps=taps.filter(function(t){return now-t<3000});taps.push(now);if(taps.length>=5){taps=[];$("pinIn").value="";$("pinErr").textContent="";$("pin").hidden=false;setTimeout(function(){$("pinIn").focus()},50)}});
+$("pinCancel").addEventListener("click",function(){$("pin").hidden=true});
+$("pinForm").addEventListener("submit",function(e){e.preventDefault();if($("pinIn").value===PIN){$("pin").hidden=true;store.set("gf-leider","1");show("admin");if(connected)publish()}else{$("pinErr").textContent="Onjuiste pincode";$("pinIn").value=""}});
+$("toBoard").addEventListener("click",function(){store.set("gf-leider",null);show("board")});
+
+/* ---------- ranking ---------- */
+function ranked(){return list().filter(function(p){return p.score>0}).sort(function(a,b){return (b.score-a.score)||((a.upAt||0)-(b.upAt||0))||a.name.localeCompare(b.name)})}
+function ago(ms){var m=Math.round((Date.now()-ms)/60000);return m<1?"net":m<60?m+" min":Math.floor(m/60)+" u"}
+function fit(el){el.style.fontSize="";var fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>12){fs-=1;el.style.fontSize=fs+"px"}}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function renderBoard(){
+  var all=list(), rk=ranked(), here=all.filter(function(p){return p.active}).length;
+  var missions=all.reduce(function(s,p){return s+(p.score|0)},0), going=rk.length>0;
+  $("start").hidden=going; $("game").hidden=!going; $("foot").hidden=!going;
+  wordart($("startN"),String(here),RAINBOW,0);
+  $("fPlayers").textContent=here; $("fMissions").textContent=missions;
+  if(!going) return;
+  var pod=$("podium"); pod.textContent="";
+  [[1,"p2"],[0,"p1"],[2,"p3"]].forEach(function(x){
+    var i=x[0], p=rk[i], d=el("div","pl "+x[1]);
+    if(p){
+      if(i===0)d.appendChild(el("div","crown","👑"));
+      var n=el("div","pname",p.name+" ");n.appendChild(el("small",null,"("+p.score+")"));d.appendChild(n);
+    }
+    var b=el("div","pblock");b.appendChild(el("div","wa",String(i+1)));d.appendChild(b);pod.appendChild(d);
+  });
+  Array.prototype.forEach.call(pod.querySelectorAll(".pname"),fit);
+  var ch=$("chasers"); ch.textContent="";
+  var rest=rk.slice(3,6);
+  if(!rest.length)ch.appendChild(el("div","empty","Nog niemand. Jij misschien?"));
+  rest.forEach(function(p,i){var r=el("div","row");r.appendChild(el("span","r",(i+4)+"."));r.appendChild(el("span","n",p.name));r.appendChild(el("span","s",String(p.score)));ch.appendChild(r)});
+  var rc=$("recent"); rc.textContent="";
+  all.filter(function(p){return p.upAt&&p.score>0}).sort(function(a,b){return b.upAt-a.upAt}).slice(0,3).forEach(function(p){
+    var r=el("div","row");r.appendChild(el("span","n",p.name));r.appendChild(el("span","s","+"+(p.lastDelta||1)));r.appendChild(el("span","t",ago(p.upAt)));rc.appendChild(r)});
+}
+
+/* ---------- popup + confetti ---------- */
+var popQ=[],popping=false;
+function popup(name,pts){popQ.push([name,pts]);if(!popping)nextPop()}
+function nextPop(){var it=popQ.shift();if(!it){popping=false;$("pop").hidden=true;return}popping=true;
+  wordart($("popName"),it[0],RAINBOW,0);wordart($("popPts"),"+"+it[1]+"!",PINKS,0);
+  $("pop").hidden=false;setTimeout(function(){$("pop").hidden=true;setTimeout(nextPop,250)},2600)}
+var cv=$("confetti"),cx=cv.getContext("2d"),bits=[],raf=0,dpr=window.devicePixelRatio||1;
+function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;var C=RAINBOW.concat(PINKS);
+  for(var i=0;i<160;i++)bits.push({x:Math.random()*cv.width,y:-Math.random()*cv.height*.6,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:(6+Math.random()*8)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:C[i%C.length]});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);bits.forEach(function(b){b.x+=b.vx*dpr;b.y+=b.vy*dpr;b.vy+=.05;b.r+=b.vr;cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()});
+  bits=bits.filter(function(b){return b.y<cv.height+40});raf=bits.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------- admin list ---------- */
+var filter="all";
+Array.prototype.forEach.call(document.querySelectorAll(".filters button"),function(b){b.addEventListener("click",function(){filter=b.getAttribute("data-f");Array.prototype.forEach.call(document.querySelectorAll(".filters button"),function(x){x.setAttribute("aria-pressed",String(x===b))});renderAdmin()})});
+$("search").addEventListener("input",function(){renderAdmin()});
+function renderAdmin(){
+  var all=list();
+  $("sHere").textContent=all.filter(function(p){return p.active}).length;$("sAll").textContent=all.length;$("sMis").textContent=all.reduce(function(s,p){return s+(p.score|0)},0);
+  var q=$("search").value.trim().toLowerCase();
+  var rows=all.filter(function(p){return (!q||p.name.toLowerCase().indexOf(q)>=0)&&(filter==="all"||(filter==="here"?p.active:!p.active))})
+    .sort(function(a,b){return (b.active-a.active)||a.name.localeCompare(b.name,"nl")});
+  var box=$("list"),keep={};Array.prototype.forEach.call(box.children,function(r){if(r.dataset.id)keep[r.dataset.id]=r});
+  box.textContent="";
+  if(!rows.length)box.appendChild(el("p","ahint",all.length?"Geen spelers gevonden.":"Nog geen spelers. Voeg hierboven namen toe."));
+  rows.forEach(function(p){var r=keep[p.id];
+    if(!r){r=el("div","pl-row");r.dataset.id=p.id;var id=p.id;
+      var nm=el("button","nm");nm.type="button";nm.addEventListener("click",function(){openEdit(id)});
+      var h=el("button","here");h.type="button";h.addEventListener("click",function(){toggleHere(id)});
+      var sc=el("span","sc");
+      var mi=el("button","minus","−");mi.type="button";mi.setAttribute("aria-label","Eén punt eraf");mi.addEventListener("click",function(){addScore(id,-1)});
+      var pl=el("button","plus");pl.type="button";pl.addEventListener("click",function(){var cur=players[id];if(cur)addScore(id,cur.score===0?2:1)});
+      r.appendChild(nm);r.appendChild(h);r.appendChild(sc);r.appendChild(mi);r.appendChild(pl);}
+    r.classList.toggle("off",!p.active);
+    r.querySelector(".nm").textContent=p.name;
+    var hb=r.querySelector(".here");hb.setAttribute("aria-pressed",String(!!p.active));hb.textContent=p.active?"Aanwezig":"Niet binnen";
+    r.querySelector(".sc").textContent=p.score;
+    r.querySelector(".minus").disabled=!(p.score>0);
+    var plb=r.querySelector(".plus"),two=p.score===0;plb.textContent=two?"+2":"+1";plb.classList.toggle("two",two);
+    box.appendChild(r)});
+}
+function render(){if(!$("board").hidden)renderBoard();if(!$("admin").hidden)renderAdmin()}
+setInterval(function(){if(!$("board").hidden&&list().length)renderBoard()},30000);
+
+/* ---------- toast ---------- */
+var toastTimer=0,undoFn=null;
+function toast(text,undo){$("toastT").textContent=text;undoFn=undo||null;$("toastUndo").hidden=!undo;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("toast").hidden=true;undoFn=null},4500)}
+$("toastUndo").addEventListener("click",function(){var f=undoFn;undoFn=null;$("toast").hidden=true;if(f)f()});
+
+/* ---------- changes (admin) ---------- */
+function commit(){stamp=Date.now();store.set("gf-state",pack());render();schedulePublish()}
+function addScore(id,delta){
+  var p=players[id];if(!p)return;var score=Math.max(0,p.score+delta);if(score===p.score)return;
+  p.score=score;if(delta>0){p.upAt=Date.now();p.lastDelta=delta;p.active=true}
+  commit();
+  if(delta>0)toast(p.name+" +"+delta+". Geef 1 nieuw kaartje!",function(){addScore(id,-delta)});else toast(p.name+" −1");
+}
+function toggleHere(id){var p=players[id];if(!p)return;p.active=!p.active;commit();if(p.active)toast("Welkom "+p.name+"! Geef 2 kaartjes.",function(){toggleHere(id)})}
+function cleanName(s){return s.replace(/\s+/g," ").trim().slice(0,40)}
+function addNames(names){
+  var have={};list().forEach(function(p){have[p.name.toLowerCase()]=1});var n=0;
+  names.forEach(function(raw){var name=cleanName(raw);if(!name||have[name.toLowerCase()])return;have[name.toLowerCase()]=1;
+    var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);players[id]={id:id,name:name,active:false,score:0,upAt:0,lastDelta:0};n++});
+  if(n)commit();return n}
+$("addForm").addEventListener("submit",function(e){e.preventDefault();var v=$("addName").value;var n=addNames([v]);if(n){$("addName").value="";toast(cleanName(v)+" toegevoegd")}else if(cleanName(v))toast("Die naam staat er al")});
+$("bulkGo").addEventListener("click",function(){var n=addNames($("bulkTa").value.split(/\n|,/));$("bulkTa").value="";toast(n+" spelers toegevoegd");$("bulk").open=false});
+var editId=null,delArmed=false;
+function openEdit(id){var p=players[id];if(!p)return;editId=id;delArmed=false;$("editDel").textContent="Verwijder";$("editName").value=p.name;$("edit").hidden=false}
+$("editCancel").addEventListener("click",function(){$("edit").hidden=true});
+$("editForm").addEventListener("submit",function(e){e.preventDefault();var name=cleanName($("editName").value),p=players[editId];$("edit").hidden=true;if(!name||!p||name===p.name)return;p.name=name;commit()});
+$("editDel").addEventListener("click",function(){if(!delArmed){delArmed=true;$("editDel").textContent="Echt verwijderen?";return}var p=players[editId];$("edit").hidden=true;if(!p)return;delete players[editId];commit();toast(p.name+" verwijderd")});
+
+/* ---------- sync over MQTT (retained message = latest state) ---------- */
+var client=null,connected=false,pubTimer=0,bi=0;
+function setConn(ok,text){connected=ok;$("conn").style.background=ok?"#2f9e55":"#c4261d";$("status").textContent=ok?"":(text||"Verbinden…");$("aStatus").textContent=ok?"":(text||"Verbinden… je wijzigingen worden bewaard en straks doorgestuurd.")}
+function publish(){if(!isAdmin||!client||!connected||!stamp)return;client.publish(TOPIC,pack(),{qos:1,retain:true})}
+function schedulePublish(){clearTimeout(pubTimer);pubTimer=setTimeout(publish,300)}
+function onState(txt){
+  var u;try{u=unpack(txt)}catch(e){return}if(!u)return;
+  if(isAdmin){ if(u.t>stamp){players=u.p;stamp=u.t;store.set("gf-state",pack());render()} else if(u.t<stamp){schedulePublish()} return }
+  if(u.t<stamp)return;
+  var next=u.p;
+  if(prevScore&&!$("board").hidden){Object.keys(next).forEach(function(id){var was=prevScore[id];if(was!=null&&next[id].score>was)popup(next[id].name,next[id].score-was)})}
+  players=next;stamp=u.t;
+  var rk=ranked(),leader=rk[0]?rk[0].id:null;
+  if(prevScore&&leader&&leader!==lastLeader&&!$("board").hidden)setTimeout(confetti,popQ.length?400:0);
+  lastLeader=leader;prevScore={};Object.keys(next).forEach(function(id){prevScore[id]=next[id].score});
+  render();
+}
+function connect(){
+  if(typeof mqtt==="undefined"){setConn(false,"Kan de verbinding niet laden. Controleer het internet en herlaad.");return}
+  var url=BROKERS[bi%BROKERS.length];
+  client=mqtt.connect(url,{clientId:"gf_"+Math.random().toString(16).slice(2,10),keepalive:30,reconnectPeriod:3000,connectTimeout:8000,clean:true});
+  var fails=0;
+  client.on("connect",function(){fails=0;setConn(true);client.subscribe(TOPIC,{qos:1});if(isAdmin)schedulePublish()});
+  client.on("message",function(t,msg){onState(msg.toString())});
+  client.on("close",function(){setConn(false);fails++;if(fails>=4){fails=0;try{client.end(true)}catch(e){}bi++;setTimeout(connect,500)}});
+  client.on("error",function(){});
+}
+setConn(false);
+show(store.get("gf-leider")==="1"?"admin":"board");
+if(!isAdmin){players={};stamp=0}
+connect();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&client&&!connected){try{client.reconnect()}catch(e){}}});
+})();
+</script>
+</body>
+</html>
