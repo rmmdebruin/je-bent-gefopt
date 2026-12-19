@@ -85,11 +85,30 @@ button{font:inherit;cursor:pointer}
   @media (max-height:800px){.p1 .pblock{height:9vh}.p2 .pblock{height:6.5vh}.p3 .pblock{height:5vh}.pblock{padding-top:2px}.pblock .wa{font-size:clamp(24px,7vw,44px)}.crown{font-size:26px}.bsub{margin-top:4px}#game{gap:8px}}
   .empty{color:var(--muted);font-weight:600;font-size:clamp(18px,5vw,28px)}
   </style>
+  <style>
+  .top3{display:flex;flex-direction:column;gap:clamp(10px,2.2vh,18px)}
+  .trow{display:flex;align-items:center;gap:14px}
+  .badge{flex:none;position:relative;width:clamp(54px,16vw,84px);height:clamp(54px,16vw,84px);border:3px solid var(--navy);border-radius:14px;box-shadow:4px 5px 0 rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+  .badge .wa{font-size:clamp(30px,9.5vw,52px);color:#fff}
+  .t1 .badge{background:linear-gradient(135deg,#ee1c24,#ff7a00,#ffc400,#21b04c,#1a73e6,#8c33bf)}
+  .t2 .badge{background:linear-gradient(135deg,#ff3f99,#d935d9,#7b3fe4)}
+  .t3 .badge{background:linear-gradient(135deg,#ffc400,#ff7a00,#ee1c24)}
+  .t1 .badge::before{content:"👑";position:absolute;top:-.75em;left:-.35em;font-size:clamp(24px,7vw,38px);transform:rotate(-18deg)}
+  .tname{flex:1;font:800 clamp(38px,11.5vw,66px)/1.05 "Fira Sans",sans-serif;white-space:nowrap;overflow:hidden}
+  .t1 .tname{font-size:clamp(46px,14vw,80px)}
+  .tname small{font-size:.55em;color:var(--pink);font-weight:800}
+  .mini{border:2px solid var(--navy);border-radius:12px;padding:6px 10px;background:var(--soft)}
+  .mini h2{margin:0 0 2px;font:800 13px/1.2 "Fira Sans",sans-serif;color:var(--violet)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700}
+  #chasers{font-size:16px}#recent{font-size:13px;color:var(--muted)}
+  .chips b{color:var(--pink)}
+  .lower2{display:grid;gap:8px}
+  </style>
   <div id="game" hidden>
-    <div class="podium" id="podium"></div>
-    <div class="lower">
-      <div class="box"><h2>Op de hielen</h2><div id="chasers"></div></div>
-      <div class="box"><h2>Meest recente foppers</h2><div id="recent"></div></div>
+    <div class="top3" id="top3"></div>
+    <div class="lower2">
+      <div class="mini"><h2>Op de hielen</h2><div class="chips" id="chasers"></div></div>
+      <div class="mini"><h2>Meest recente foppers</h2><div class="chips" id="recent"></div></div>
     </div>
   </div>
 
@@ -245,23 +264,18 @@ function renderBoard(){
   wordart($("startN"),String(here),RAINBOW,0);
   $("fPlayers").textContent=here; $("fMissions").textContent=missions;
   if(!going) return;
-  var pod=$("podium"); pod.textContent="";
-  [[1,"p2"],[0,"p1"],[2,"p3"]].forEach(function(x){
-    var i=x[0], p=rk[i], d=el("div","pl "+x[1]);
-    if(p){
-      if(i===0)d.appendChild(el("div","crown","👑"));
-      var n=el("div","pname",p.name+" ");n.appendChild(el("small",null,"("+p.score+")"));d.appendChild(n);
-    }
-    var b=el("div","pblock");b.appendChild(el("div","wa",String(i+1)));d.appendChild(b);pod.appendChild(d);
-  });
-  Array.prototype.forEach.call(pod.querySelectorAll(".pname"),fit);
+  var top=$("top3"); top.textContent="";
+  rk.slice(0,3).forEach(function(p,i){
+    var r=el("div","trow t"+(i+1)),bd=el("div","badge");bd.appendChild(el("div","wa",String(i+1)));r.appendChild(bd);
+    var n=el("div","tname",p.name+" ");n.appendChild(el("small",null,"("+p.score+")"));r.appendChild(n);top.appendChild(r)});
+  Array.prototype.forEach.call(top.querySelectorAll(".tname"),fit);
   var ch=$("chasers"); ch.textContent="";
   var rest=rk.slice(3,6);
-  if(!rest.length)ch.appendChild(el("div","empty","Nog niemand. Jij misschien?"));
-  rest.forEach(function(p,i){var r=el("div","row");r.appendChild(el("span","r",(i+4)+"."));r.appendChild(el("span","n",p.name));r.appendChild(el("span","s",String(p.score)));ch.appendChild(r)});
+  if(!rest.length)ch.appendChild(el("span",null,"Nog niemand. Jij misschien?"));
+  rest.forEach(function(p,i){var c=el("span",null,(i+4)+". "+p.name+" ");c.appendChild(el("b",null,String(p.score)));ch.appendChild(c)});
   var rc=$("recent"); rc.textContent="";
   all.filter(function(p){return p.upAt&&p.score>0}).sort(function(a,b){return b.upAt-a.upAt}).slice(0,3).forEach(function(p){
-    var r=el("div","row");r.appendChild(el("span","n",p.name));r.appendChild(el("span","s","+"+(p.lastDelta||1)));r.appendChild(el("span","t",ago(p.upAt)));rc.appendChild(r)});
+    var c=el("span",null,p.name+" ");c.appendChild(el("b",null,"+"+(p.lastDelta||1)));c.appendChild(document.createTextNode(" "+ago(p.upAt)));rc.appendChild(c)});
 }
 
 /* ---------- popup + confetti ---------- */
