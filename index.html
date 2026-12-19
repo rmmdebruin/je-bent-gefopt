@@ -324,14 +324,15 @@ function addScore(id,delta){
   if(delta>0)toast(p.name+" +"+delta+". Geef 1 nieuw kaartje!",function(){addScore(id,-delta)});else toast(p.name+" −1");
 }
 function toggleHere(id){var p=players[id];if(!p)return;p.active=!p.active;commit();if(p.active)toast("Welkom "+p.name+"! Geef 2 kaartjes.",function(){toggleHere(id)})}
+function splitNames(t){return String(t).split(/[\r\n\u2028\u2029\u0085,;]+/).map(cleanName).filter(Boolean)}
 function cleanName(s){return s.replace(/\s+/g," ").trim().slice(0,40)}
 function addNames(names){
   var have={};list().forEach(function(p){have[p.name.toLowerCase()]=1});var n=0;
   names.forEach(function(raw){var name=cleanName(raw);if(!name||have[name.toLowerCase()])return;have[name.toLowerCase()]=1;
     var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);players[id]={id:id,name:name,active:false,score:0,upAt:0,lastDelta:0};n++});
   if(n)commit();return n}
-$("addForm").addEventListener("submit",function(e){e.preventDefault();var v=$("addName").value;var n=addNames([v]);if(n){$("addName").value="";toast(cleanName(v)+" toegevoegd")}else if(cleanName(v))toast("Die naam staat er al")});
-$("bulkGo").addEventListener("click",function(){var n=addNames($("bulkTa").value.split(/\n|,/));$("bulkTa").value="";toast(n+" spelers toegevoegd");$("bulk").open=false});
+$("addForm").addEventListener("submit",function(e){e.preventDefault();var v=$("addName").value;var parts=splitNames(v);var n=addNames(parts);if(parts.length>1){$("addName").value="";toast(n+" spelers toegevoegd");return}if(n){$("addName").value="";toast(cleanName(v)+" toegevoegd")}else if(cleanName(v))toast("Die naam staat er al")});
+$("bulkGo").addEventListener("click",function(){var n=addNames(splitNames($("bulkTa").value));$("bulkTa").value="";toast(n+" spelers toegevoegd");$("bulk").open=false});
 var editId=null,delArmed=false;
 function openEdit(id){var p=players[id];if(!p)return;editId=id;delArmed=false;$("editDel").textContent="Verwijder";$("editName").value=p.name;$("edit").hidden=false}
 $("editCancel").addEventListener("click",function(){$("edit").hidden=true});
