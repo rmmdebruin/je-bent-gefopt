@@ -181,7 +181,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #b9a4ff;outlin
   </div>
   <div id="aStatus"></div>
   <div id="list"></div>
-  <p class="ahint">Tik op een naam om die te wijzigen of te verwijderen. Eerste keer twee missies gehaald: +2, daarna +1 per kaartje.</p>
+  <p class="ahint">Tik op een naam om die te wijzigen of te verwijderen. Elke gehaalde missie: +1.</p>
 </section>
 <div id="toast" hidden><span id="toastT"></span><button type="button" id="toastUndo">Ongedaan</button></div>
 <div id="edit" hidden><form id="editForm"><h2>Speler wijzigen</h2><input id="editName" autocomplete="off" aria-label="Naam"><div class="acts"><button type="button" class="btn del" id="editDel">Verwijder</button><button type="button" class="btn" id="editCancel">Annuleer</button><button type="submit" class="btn pri">Opslaan</button></div></form></div>
@@ -297,14 +297,14 @@ function renderAdmin(){
       var h=el("button","here");h.type="button";h.addEventListener("click",function(){toggleHere(id)});
       var sc=el("span","sc");
       var mi=el("button","minus","−");mi.type="button";mi.setAttribute("aria-label","Eén punt eraf");mi.addEventListener("click",function(){addScore(id,-1)});
-      var pl=el("button","plus");pl.type="button";pl.addEventListener("click",function(){var cur=players[id];if(cur)addScore(id,cur.score===0?2:1)});
+      var pl=el("button","plus");pl.type="button";pl.addEventListener("click",function(){var cur=players[id];if(cur)addScore(id,1)});
       r.appendChild(nm);r.appendChild(h);r.appendChild(sc);r.appendChild(mi);r.appendChild(pl);}
     r.classList.toggle("off",!p.active);
     r.querySelector(".nm").textContent=p.name;
     var hb=r.querySelector(".here");hb.setAttribute("aria-pressed",String(!!p.active));hb.textContent=p.active?"Aanwezig":"Niet binnen";
     r.querySelector(".sc").textContent=p.score;
     r.querySelector(".minus").disabled=!(p.score>0);
-    var plb=r.querySelector(".plus"),two=p.score===0;plb.textContent=two?"+2":"+1";plb.classList.toggle("two",two);
+    var plb=r.querySelector(".plus"),two=false;plb.textContent=two?"+2":"+1";plb.classList.toggle("two",two);
     box.appendChild(r)});
 }
 function render(){if(!$("board").hidden)renderBoard();if(!$("admin").hidden)renderAdmin()}
